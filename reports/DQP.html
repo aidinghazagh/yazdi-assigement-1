@@ -1,0 +1,237 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>DQP</title>
+<style>
+body { font-family: "B Nazanin", Tahoma, sans-serif; direction: rtl; font-size: 15px; line-height: 1.7; margin: 24px; }
+h1, h2 { font-family: "B Titr", "B Nazanin", Tahoma, sans-serif; font-weight: normal; }
+h1 { font-size: 22px; } h2 { font-size: 17px; margin-top: 22px; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 13px; }
+th, td { border: 1px solid #999; padding: 4px 6px; text-align: right; vertical-align: top; }
+th { background: #eee; }
+.ltr { direction: ltr; text-align: left; }
+img { max-width: 100%; margin: 8px 0; }
+</style>
+</head><body>
+<h1>برنامه بهبود کیفیت داده (DQP)</h1>
+
+<h2>برنامه</h2>
+<table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>مسئله</th>
+      <th>اقدام پیشنهادی و دلیل</th>
+      <th>گزینه جایگزین بررسی شده</th>
+      <th>قاعده اعتبارسنجی</th>
+      <th>مسئول / مرحله</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>ردیف‌های تکراری</td>
+      <td>حذف کپی‌های کامل چون اطلاعات جدیدی ندارند</td>
+      <td>نگه داشتن با پرچم، رد شد چون وزن بعضی مشتری‌ها دو برابر می‌شود</td>
+      <td>customer_id یکتا باشد</td>
+      <td>تیم داده / مرحله استخراج</td>
+    </tr>
+    <tr>
+      <td>برچسب‌های ناسازگار کانال و منطقه</td>
+      <td>استانداردسازی: حذف فاصله، یکسان کردن حروف، web به Online، N و E به North و East</td>
+      <td>اصلاح در منبع، بهترین راه بلندمدت ولی در دسترس ما نیست</td>
+      <td>فقط مقادیر مجاز</td>
+      <td>منبع داده + ETL</td>
+    </tr>
+    <tr>
+      <td>Unknown در region</td>
+      <td>تبدیل به NaN و بعد دسته جدای Missing با پرچم</td>
+      <td>جایگذاری با مد، رد شد چون 30 ردیف را به North می‌برد</td>
+      <td>region در مجموعه مجاز یا Missing</td>
+      <td>ETL</td>
+    </tr>
+    <tr>
+      <td>placeholderها (منفی 999، 999999، ?)</td>
+      <td>تبدیل به NaN</td>
+      <td>نگه داشتن عدد، رد شد چون آمار را خراب می‌کند</td>
+      <td>هیچ کد placeholder باقی نماند</td>
+      <td>ETL، کدها باید در منبع مستند شوند</td>
+    </tr>
+    <tr>
+      <td>فرمت متنی سن</td>
+      <td>تبدیل 35 years و forty به عدد</td>
+      <td>تبدیل به NaN، رد شد چون اطلاعات درست از دست می‌رود</td>
+      <td>سن عدد صحیح باشد</td>
+      <td>فرم ورود داده با فیلد عددی</td>
+    </tr>
+    <tr>
+      <td>مقادیر نامعتبر (خارج از بازه، منفی، اعشاری)</td>
+      <td>تبدیل به NaN با پرچم was_missing و بعد جایگذاری</td>
+      <td>محدود کردن به کف و سقف، رد شد چون مقدار ساختگی می‌سازد (مثلا 200 می‌شود 90)</td>
+      <td>قواعد بازه برای همه ستون‌ها</td>
+      <td>اعتبارسنجی هنگام ورود داده</td>
+    </tr>
+    <tr>
+      <td>مقادیر حدی معتبر (درآمد بالا، هزینه 6000 و 12000، 80 مراجعه)</td>
+      <td>نگه داشتن با پرچم extreme</td>
+      <td>محدود کردن یا حذف، رد شد چون ممکن است واقعی باشند</td>
+      <td>پرچم برای مقادیر بالای Q3+3IQR</td>
+      <td>تحلیلگر، بررسی با منبع</td>
+    </tr>
+    <tr>
+      <td>نقض قاعده بین فیلدی age و tenure</td>
+      <td>نگه داشتن با پرچم cross_field_flag چون معلوم نیست کدام فیلد غلط است</td>
+      <td>NaN کردن tenure، رد شد چون شاید سن غلط باشد</td>
+      <td>tenure کمتر از 12*(age-17) یا پرچم خورده</td>
+      <td>تیم منبع باید بررسی کند</td>
+    </tr>
+    <tr>
+      <td>گمشدگی ستون‌های عددی</td>
+      <td>جایگذاری با میانه هر کانال و پرچم was_missing</td>
+      <td>میانه کل (روش پایه)، و حذف ردیف که رد شد چون 10 درصد income از دست می‌رود</td>
+      <td>هیچ NaN در پیش‌بین‌ها نماند</td>
+      <td>ETL، در استقرار میانه فقط از داده train یاد گرفته شود</td>
+    </tr>
+    <tr>
+      <td>گمشدگی satisfaction که با churn مرتبط است</td>
+      <td>جایگذاری با میانه و نگه داشتن پرچم satisfaction_score_was_missing، هرگز از churn استفاده نشود</td>
+      <td>دسته جدای بدون پاسخ</td>
+      <td>پرچم وجود داشته باشد</td>
+      <td>تیم نظرسنجی + ETL</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>پیاده‌سازی</h2>
+<p>برنامه در نوت‌بوک analysis.ipynb پیاده‌سازی شده و با اجرای دوباره همه سلول‌ها همین نتیجه را می‌دهد. ترتیب مراحل:</p>
+<ol>
+<li>حذف 10 ردیف کاملا تکراری</li>
+<li>استانداردسازی برچسب‌های کانال و منطقه</li>
+<li>تبدیل متن‌های قابل بازیابی سن به عدد</li>
+<li>تبدیل placeholderها و مقادیر نامعتبر به NaN</li>
+<li>پرچم زدن قاعده بین فیلدی و مقادیر حدی معتبر</li>
+<li>ساخت پرچم was_missing برای هر ستون و بعد جایگذاری</li>
+<li>چک کردن همه قواعد روی داده نهایی</li>
+</ol>
+
+<h2>سابقه تغییرات</h2>
+<div class="ltr"><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>step</th>
+      <th>values_changed</th>
+      <th>rows</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>drop exact duplicate rows</td>
+      <td>10</td>
+      <td>1490</td>
+    </tr>
+    <tr>
+      <td>standardise preferred_channel</td>
+      <td>12</td>
+      <td>1490</td>
+    </tr>
+    <tr>
+      <td>standardise region</td>
+      <td>8</td>
+      <td>1490</td>
+    </tr>
+    <tr>
+      <td>region Unknown -&gt; NaN</td>
+      <td>30</td>
+      <td>1490</td>
+    </tr>
+    <tr>
+      <td>age text -&gt; number (35 years, forty)</td>
+      <td>2</td>
+      <td>1490</td>
+    </tr>
+    <tr>
+      <td>household_size placeholder -999 -&gt; NaN</td>
+      <td>15</td>
+      <td>1490</td>
+    </tr>
+    <tr>
+      <td>monthly_income_usd placeholder 999999 -&gt; NaN</td>
+      <td>1</td>
+      <td>1490</td>
+    </tr>
+    <tr>
+      <td>age_years invalid -&gt; NaN</td>
+      <td>4</td>
+      <td>1490</td>
+    </tr>
+    <tr>
+      <td>monthly_income_usd invalid -&gt; NaN</td>
+      <td>2</td>
+      <td>1490</td>
+    </tr>
+    <tr>
+      <td>avg_monthly_spend_usd invalid -&gt; NaN</td>
+      <td>2</td>
+      <td>1490</td>
+    </tr>
+    <tr>
+      <td>tenure_months invalid -&gt; NaN</td>
+      <td>4</td>
+      <td>1490</td>
+    </tr>
+    <tr>
+      <td>visits_last_month invalid -&gt; NaN</td>
+      <td>3</td>
+      <td>1490</td>
+    </tr>
+    <tr>
+      <td>satisfaction_score invalid -&gt; NaN</td>
+      <td>3</td>
+      <td>1490</td>
+    </tr>
+    <tr>
+      <td>household_size invalid -&gt; NaN</td>
+      <td>3</td>
+      <td>1490</td>
+    </tr>
+    <tr>
+      <td>discount_pct invalid -&gt; NaN</td>
+      <td>3</td>
+      <td>1490</td>
+    </tr>
+    <tr>
+      <td>flag tenure &gt;= 12*(age-17)</td>
+      <td>6</td>
+      <td>1490</td>
+    </tr>
+    <tr>
+      <td>flag extreme monthly_income_usd</td>
+      <td>16</td>
+      <td>1490</td>
+    </tr>
+    <tr>
+      <td>flag extreme avg_monthly_spend_usd</td>
+      <td>2</td>
+      <td>1490</td>
+    </tr>
+    <tr>
+      <td>flag extreme visits_last_month</td>
+      <td>1</td>
+      <td>1490</td>
+    </tr>
+    <tr>
+      <td>impute numeric predictors: median per channel</td>
+      <td>357</td>
+      <td>1490</td>
+    </tr>
+    <tr>
+      <td>region NaN -&gt; 'Missing' category</td>
+      <td>30</td>
+      <td>1490</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<h2>جایگذاری مقادیر گمشده</h2>
+<p>دو روش مقایسه شد: میانه کل داده (روش پایه) و میانه هر کانال. چون گمشدگی income در Online خیلی بیشتر است، میانه هر کانال انتخاب شد تا تفاوت کانال‌ها حفظ شود.
+در این داده میانه کانال‌ها نزدیک به هم است و دو روش نتیجه نزدیکی دارند. هر دو روش انحراف معیار را کمی کم می‌کنند (برای income از 7246 به 6856).</p>
+<p>churn در جایگذاری استفاده نشده چون اطلاعات آینده است و باعث نشت داده می‌شود. اگر مدل ساخته شود باید اول داده بر اساس مشتری به train و test تقسیم شود و میانه‌ها فقط از train حساب شوند.</p>
+
+<h2>تطبیق تعداد ردیف‌ها</h2>
+<p>1500 ردیف اولیه منهای 10 ردیف تکراری برابر 1490 ردیف نهایی. هیچ ردیف دیگری حذف نشده است.</p>
+</body></html>

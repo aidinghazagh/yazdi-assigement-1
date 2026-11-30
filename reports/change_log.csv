@@ -1,0 +1,22 @@
+step,values_changed,rows
+drop exact duplicate rows,10,1490
+standardise preferred_channel,12,1490
+standardise region,8,1490
+region Unknown -> NaN,30,1490
+"age text -> number (35 years, forty)",2,1490
+household_size placeholder -999 -> NaN,15,1490
+monthly_income_usd placeholder 999999 -> NaN,1,1490
+age_years invalid -> NaN,4,1490
+monthly_income_usd invalid -> NaN,2,1490
+avg_monthly_spend_usd invalid -> NaN,2,1490
+tenure_months invalid -> NaN,4,1490
+visits_last_month invalid -> NaN,3,1490
+satisfaction_score invalid -> NaN,3,1490
+household_size invalid -> NaN,3,1490
+discount_pct invalid -> NaN,3,1490
+flag tenure >= 12*(age-17),6,1490
+flag extreme monthly_income_usd,16,1490
+flag extreme avg_monthly_spend_usd,2,1490
+flag extreme visits_last_month,1,1490
+impute numeric predictors: median per channel,357,1490
+region NaN -> 'Missing' category,30,1490

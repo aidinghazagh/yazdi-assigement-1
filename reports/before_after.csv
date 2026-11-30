@@ -1,0 +1,10 @@
+﻿,raw_missing,raw_mean,raw_median,clean_missing,clean_mean,clean_median
+age_years,49,40.1,40.0,0,39.99,40.0
+monthly_income_usd,156,5194.39,3621.42,0,4365.47,3573.84
+avg_monthly_spend_usd,0,190.53,110.97,0,190.62,110.97
+tenure_months,0,57.61,57.0,0,56.83,57.0
+visits_last_month,0,4.35,4.0,0,4.36,4.0
+satisfaction_score,116,3.61,4.0,0,3.64,4.0
+household_size,0,-7.5,2.0,0,2.48,2.0
+discount_pct,0,15.29,15.06,0,15.17,15.06
+churn_next_90d,0,0.13,0.0,0,0.13,0.0

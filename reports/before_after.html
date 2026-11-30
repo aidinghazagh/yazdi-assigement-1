@@ -1,0 +1,156 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>Before vs after</title>
+<style>
+body { font-family: "B Nazanin", Tahoma, sans-serif; direction: rtl; font-size: 15px; line-height: 1.7; margin: 24px; }
+h1, h2 { font-family: "B Titr", "B Nazanin", Tahoma, sans-serif; font-weight: normal; }
+h1 { font-size: 22px; } h2 { font-size: 17px; margin-top: 22px; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 13px; }
+th, td { border: 1px solid #999; padding: 4px 6px; text-align: right; vertical-align: top; }
+th { background: #eee; }
+.ltr { direction: ltr; text-align: left; }
+img { max-width: 100%; margin: 8px 0; }
+</style>
+</head><body>
+<h1>مقایسه قبل و بعد از پاکسازی</h1>
+
+<table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>قبل</th>
+      <th>بعد</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>ردیف</th>
+      <td>1500</td>
+      <td>1490</td>
+    </tr>
+    <tr>
+      <th>برچسب‌های کانال</th>
+      <td>13</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <th>برچسب‌های منطقه</th>
+      <td>13</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <th>مقادیر گمشده یا غیرعددی</th>
+      <td>321</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>آمار ستون‌ها</h2>
+<div class="ltr"><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>raw_missing</th>
+      <th>raw_mean</th>
+      <th>raw_median</th>
+      <th>clean_missing</th>
+      <th>clean_mean</th>
+      <th>clean_median</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>age_years</th>
+      <td>49</td>
+      <td>40.10</td>
+      <td>40.00</td>
+      <td>0</td>
+      <td>39.99</td>
+      <td>40.00</td>
+    </tr>
+    <tr>
+      <th>monthly_income_usd</th>
+      <td>156</td>
+      <td>5194.39</td>
+      <td>3621.42</td>
+      <td>0</td>
+      <td>4365.47</td>
+      <td>3573.84</td>
+    </tr>
+    <tr>
+      <th>avg_monthly_spend_usd</th>
+      <td>0</td>
+      <td>190.53</td>
+      <td>110.97</td>
+      <td>0</td>
+      <td>190.62</td>
+      <td>110.97</td>
+    </tr>
+    <tr>
+      <th>tenure_months</th>
+      <td>0</td>
+      <td>57.61</td>
+      <td>57.00</td>
+      <td>0</td>
+      <td>56.83</td>
+      <td>57.00</td>
+    </tr>
+    <tr>
+      <th>visits_last_month</th>
+      <td>0</td>
+      <td>4.35</td>
+      <td>4.00</td>
+      <td>0</td>
+      <td>4.36</td>
+      <td>4.00</td>
+    </tr>
+    <tr>
+      <th>satisfaction_score</th>
+      <td>116</td>
+      <td>3.61</td>
+      <td>4.00</td>
+      <td>0</td>
+      <td>3.64</td>
+      <td>4.00</td>
+    </tr>
+    <tr>
+      <th>household_size</th>
+      <td>0</td>
+      <td>-7.50</td>
+      <td>2.00</td>
+      <td>0</td>
+      <td>2.48</td>
+      <td>2.00</td>
+    </tr>
+    <tr>
+      <th>discount_pct</th>
+      <td>0</td>
+      <td>15.29</td>
+      <td>15.06</td>
+      <td>0</td>
+      <td>15.17</td>
+      <td>15.06</td>
+    </tr>
+    <tr>
+      <th>churn_next_90d</th>
+      <td>0</td>
+      <td>0.13</td>
+      <td>0.00</td>
+      <td>0</td>
+      <td>0.13</td>
+      <td>0.00</td>
+    </tr>
+  </tbody>
+</table></div>
+<p>بیشترین تغییر در household_size است که میانگینش به خاطر منفی 999 برابر منفی 7.5 بود و بعد از پاکسازی 2.48 شد. میانگین income هم به خاطر 999999 از 5194 به 4365 رسید. میانه‌ها تقریبا عوض نشدند.</p>
+
+<img src="../figures/raw_vs_validated.png">
+
+<h2>محدودیت‌ها</h2>
+<ul>
+<li>مقادیر جایگذاری شده واقعی نیستند و پراکندگی داده را کمی کم می‌کنند.</li>
+<li>سازوکار واقعی گمشدگی معلوم نیست. گمشدگی satisfaction با churn مرتبط است، برای همین پرچم آن نگه داشته شده.</li>
+<li>قاعده بین فیلدی فقط ناسازگاری‌های قطعی را پیدا می‌کند و بدون تاریخ تولد موارد کوچکتر دیده نمی‌شوند.</li>
+<li>مقادیر حدی مثل درآمد 250000 یا هزینه 12000 نگه داشته شده‌اند و شاید خطا باشند. باید با منبع داده چک شوند.</li>
+<li>مقدار درست مقادیر نامعتبر (مثل سن 200) معلوم نیست و بهترین راه اصلاح در منبع است.</li>
+</ul>
+</body></html>

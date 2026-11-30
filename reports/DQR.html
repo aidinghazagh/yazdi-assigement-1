@@ -1,0 +1,355 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>DQR</title>
+<style>
+body { font-family: "B Nazanin", Tahoma, sans-serif; direction: rtl; font-size: 15px; line-height: 1.7; margin: 24px; }
+h1, h2 { font-family: "B Titr", "B Nazanin", Tahoma, sans-serif; font-weight: normal; }
+h1 { font-size: 22px; } h2 { font-size: 17px; margin-top: 22px; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 13px; }
+th, td { border: 1px solid #999; padding: 4px 6px; text-align: right; vertical-align: top; }
+th { background: #eee; }
+.ltr { direction: ltr; text-align: left; }
+img { max-width: 100%; margin: 8px 0; }
+</style>
+</head><body>
+<h1>گزارش کیفیت داده (DQR)</h1>
+<p>داده: customer_abt_homework.csv با 1500 ردیف و 12 ستون. فایل خام تغییر داده نشده و همه بررسی‌ها روی یک کپی انجام شده است.
+مخرج همه درصدها 1500 ردیف خام است.</p>
+
+<h2>نحوه تشخیص</h2>
+<ul>
+<li><b>سلول خالی:</b> سلولی که در فایل هیچ مقداری ندارد.</li>
+<li><b>placeholder:</b> مقدار قراردادی به جای نامعلوم: منفی 999 در household_size، 999999 در income، ? در age و Unknown در region.</li>
+<li><b>نامعتبر:</b> مقداری که قاعده کسب و کار را می‌شکند، مثل سن خارج از 18 تا 90، مقدار منفی، عدد اعشاری در ستون عدد صحیح یا رضایت خارج از 1 تا 5.</li>
+<li><b>مقدار حدی معتبر:</b> طبق قاعده مجاز است ولی غیرعادی است. با قاعده بالاتر از Q3+3IQR پیدا شده و فقط پرچم می‌خورد.</li>
+</ul>
+<p>مقادیر بیرون از حدود آماری به خودی خود خطا حساب نشده‌اند. تشخیص نامعتبر بودن فقط بر اساس قواعد کسب و کار است.</p>
+
+<h2>جدول مسائل</h2>
+<table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>ویژگی / قاعده</th>
+      <th>شواهد</th>
+      <th>تعداد</th>
+      <th>درصد</th>
+      <th>مخرج</th>
+      <th>شدت</th>
+      <th>اثر احتمالی</th>
+      <th>عدم قطعیت</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>customer_id / یکتایی</td>
+      <td>10 شناسه تکراری که همه کپی کامل ردیف دیگری هستند</td>
+      <td>10</td>
+      <td>0.67</td>
+      <td>1500</td>
+      <td>بالا</td>
+      <td>وزن دو برابر بعضی مشتری‌ها، نشت داده بین train و test</td>
+      <td>کم، چون ردیف‌ها کاملا یکسان هستند</td>
+    </tr>
+    <tr>
+      <td>age_years / کامل بودن</td>
+      <td>سلول خالی</td>
+      <td>46</td>
+      <td>3.07</td>
+      <td>1500</td>
+      <td>متوسط</td>
+      <td>کم شدن نمونه یا نیاز به جایگذاری</td>
+      <td>علت خالی بودن معلوم نیست</td>
+    </tr>
+    <tr>
+      <td>age_years / placeholder</td>
+      <td>مقدار ?</td>
+      <td>1</td>
+      <td>0.07</td>
+      <td>1500</td>
+      <td>کم</td>
+      <td>اگر عدد فرض شود خطا می‌دهد</td>
+      <td>کم</td>
+    </tr>
+    <tr>
+      <td>age_years / فرمت</td>
+      <td>متن قابل بازیابی: 35 years و forty</td>
+      <td>2</td>
+      <td>0.13</td>
+      <td>1500</td>
+      <td>کم</td>
+      <td>از دست رفتن مقدار درست</td>
+      <td>کم، معنی واضح است</td>
+    </tr>
+    <tr>
+      <td>age_years / اعتبار (18 تا 90)</td>
+      <td>منفی 5، 0، 150 و 200</td>
+      <td>4</td>
+      <td>0.27</td>
+      <td>1500</td>
+      <td>متوسط</td>
+      <td>خراب شدن میانگین و قاعده بین فیلدی</td>
+      <td>مقدار واقعی قابل بازیابی نیست</td>
+    </tr>
+    <tr>
+      <td>monthly_income_usd / کامل بودن</td>
+      <td>سلول خالی</td>
+      <td>156</td>
+      <td>10.40</td>
+      <td>1500</td>
+      <td>بالا</td>
+      <td>بیشترین گمشدگی بین ستون‌ها (حدود 10 درصد)</td>
+      <td>علت معلوم نیست، ممکن است مشتری نخواسته بگوید</td>
+    </tr>
+    <tr>
+      <td>monthly_income_usd / placeholder</td>
+      <td>مقدار 999999</td>
+      <td>1</td>
+      <td>0.07</td>
+      <td>1500</td>
+      <td>متوسط</td>
+      <td>میانگین و انحراف معیار را خیلی بزرگ می‌کند</td>
+      <td>کم، الگوی 999 واضح است</td>
+    </tr>
+    <tr>
+      <td>monthly_income_usd / اعتبار (نامنفی)</td>
+      <td>درآمد منفی</td>
+      <td>2</td>
+      <td>0.13</td>
+      <td>1500</td>
+      <td>متوسط</td>
+      <td>مقدار ناممکن</td>
+      <td>مقدار واقعی معلوم نیست</td>
+    </tr>
+    <tr>
+      <td>monthly_income_usd / مقدار غیرعادی</td>
+      <td>بالای Q3+3IQR (بیشترش دم طبیعی توزیع چوله، 250000 خیلی جداست)</td>
+      <td>16</td>
+      <td>1.07</td>
+      <td>1500</td>
+      <td>کم</td>
+      <td>اثر روی میانگین و Pearson</td>
+      <td>ممکن است واقعی باشد، سقف ندارد</td>
+    </tr>
+    <tr>
+      <td>avg_monthly_spend_usd / اعتبار (نامنفی)</td>
+      <td>هزینه منفی</td>
+      <td>2</td>
+      <td>0.13</td>
+      <td>1500</td>
+      <td>متوسط</td>
+      <td>مقدار ناممکن</td>
+      <td>مقدار واقعی معلوم نیست</td>
+    </tr>
+    <tr>
+      <td>avg_monthly_spend_usd / مقدار غیرعادی</td>
+      <td>6000 و 12000</td>
+      <td>2</td>
+      <td>0.13</td>
+      <td>1500</td>
+      <td>کم</td>
+      <td>Pearson و نمودارها را خراب می‌کند</td>
+      <td>ممکن است واقعی یا خطای واحد باشد</td>
+    </tr>
+    <tr>
+      <td>tenure_months / اعتبار (0 تا 120)</td>
+      <td>منفی 12، 999 و مقادیر بیرون بازه</td>
+      <td>4</td>
+      <td>0.27</td>
+      <td>1500</td>
+      <td>متوسط</td>
+      <td>مقدار ناممکن</td>
+      <td>999 شاید placeholder باشد</td>
+    </tr>
+    <tr>
+      <td>visits_last_month / اعتبار</td>
+      <td>منفی 1، منفی 3 و 3.5</td>
+      <td>3</td>
+      <td>0.20</td>
+      <td>1500</td>
+      <td>کم</td>
+      <td>شمارش ناممکن</td>
+      <td>مقدار واقعی معلوم نیست</td>
+    </tr>
+    <tr>
+      <td>visits_last_month / مقدار غیرعادی</td>
+      <td>80 مراجعه</td>
+      <td>1</td>
+      <td>0.07</td>
+      <td>1500</td>
+      <td>کم</td>
+      <td>اثر روی میانگین</td>
+      <td>شاید تایپو 8 باشد</td>
+    </tr>
+    <tr>
+      <td>satisfaction_score / کامل بودن</td>
+      <td>سلول خالی</td>
+      <td>116</td>
+      <td>7.73</td>
+      <td>1500</td>
+      <td>بالا</td>
+      <td>نرخ لغو این گروه 2 برابر است، حذف یا جایگذاری ساده سوگیری می‌سازد</td>
+      <td>سازوکار گمشدگی از روی فایل قابل تشخیص نیست</td>
+    </tr>
+    <tr>
+      <td>satisfaction_score / اعتبار (1 تا 5)</td>
+      <td>0، 6 و 9</td>
+      <td>3</td>
+      <td>0.20</td>
+      <td>1500</td>
+      <td>کم</td>
+      <td>سطح ناموجود در مقیاس</td>
+      <td>مقدار واقعی معلوم نیست</td>
+    </tr>
+    <tr>
+      <td>household_size / placeholder</td>
+      <td>مقدار منفی 999</td>
+      <td>15</td>
+      <td>1.00</td>
+      <td>1500</td>
+      <td>متوسط</td>
+      <td>میانگین را منفی 7.5 کرده</td>
+      <td>کم</td>
+    </tr>
+    <tr>
+      <td>household_size / اعتبار (1 تا 12)</td>
+      <td>0، 2.5 و 45</td>
+      <td>3</td>
+      <td>0.20</td>
+      <td>1500</td>
+      <td>کم</td>
+      <td>مقدار ناممکن</td>
+      <td>0 شاید به معنی نامعلوم باشد</td>
+    </tr>
+    <tr>
+      <td>preferred_channel / سازگاری</td>
+      <td>حروف بزرگ و کوچک، فاصله اضافه، web</td>
+      <td>12</td>
+      <td>0.80</td>
+      <td>1500</td>
+      <td>کم</td>
+      <td>یک دسته چند دسته حساب می‌شود</td>
+      <td>کم، تیم منبع web را تأیید کرده</td>
+    </tr>
+    <tr>
+      <td>region / سازگاری</td>
+      <td>حروف بزرگ و کوچک، فاصله اضافه، N و E</td>
+      <td>8</td>
+      <td>0.53</td>
+      <td>1500</td>
+      <td>کم</td>
+      <td>یک دسته چند دسته حساب می‌شود</td>
+      <td>کم، تیم منبع N و E را تأیید کرده</td>
+    </tr>
+    <tr>
+      <td>region / placeholder</td>
+      <td>مقدار Unknown</td>
+      <td>30</td>
+      <td>2.00</td>
+      <td>1500</td>
+      <td>متوسط</td>
+      <td>در واقع گمشده است</td>
+      <td>منطقه واقعی قابل بازیابی نیست</td>
+    </tr>
+    <tr>
+      <td>discount_pct / اعتبار (0 تا 100)</td>
+      <td>منفی 10، 150 و ...</td>
+      <td>3</td>
+      <td>0.20</td>
+      <td>1500</td>
+      <td>کم</td>
+      <td>درصد ناممکن</td>
+      <td>مقدار واقعی معلوم نیست</td>
+    </tr>
+    <tr>
+      <td>tenure و age / سازگاری بین فیلدی</td>
+      <td>tenure &gt;= 12*(age-17)، از جمله 7 ردیف سن 19 و tenure 100</td>
+      <td>10</td>
+      <td>0.67</td>
+      <td>1500</td>
+      <td>بالا</td>
+      <td>اطلاعات حساب قطعا غلط است</td>
+      <td>فقط ردیف‌هایی که سن عددی دارند بررسی شده‌اند، بدون تاریخ تولد ناسازگاری‌های کوچکتر پیدا نمی‌شود</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>یکتایی و همپوشانی</h2>
+<p>customer_id یکتا نیست: 10 شناسه تکراری وجود دارد و هر 10 مورد کپی کامل یک ردیف دیگر هستند، پس 1490 مشتری یکتا داریم.</p>
+<p>دسته‌های مسائل همپوشانی دارند. جمع تعداد مسائل 450 است ولی فقط 397 ردیف متمایز حداقل یک مشکل دارند، پس تعدادها نباید با هم جمع شوند.</p>
+
+<h2>گمشدگی در گروه‌ها (درصد سلول خالی)</h2>
+<p>بر اساس churn:</p>
+<div class="ltr"><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>income</th>
+      <th>satisfaction</th>
+      <th>age</th>
+    </tr>
+    <tr>
+      <th>churn_next_90d</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>9.9</td>
+      <td>6.4</td>
+      <td>2.9</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>13.5</td>
+      <td>16.6</td>
+      <td>4.1</td>
+    </tr>
+  </tbody>
+</table></div>
+<p>بر اساس کانال:</p>
+<div class="ltr"><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>income</th>
+      <th>satisfaction</th>
+      <th>age</th>
+    </tr>
+    <tr>
+      <th>preferred_channel</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Hybrid</th>
+      <td>4.3</td>
+      <td>8.6</td>
+      <td>4.3</td>
+    </tr>
+    <tr>
+      <th>Online</th>
+      <td>16.9</td>
+      <td>6.4</td>
+      <td>3.0</td>
+    </tr>
+    <tr>
+      <th>Store</th>
+      <td>4.3</td>
+      <td>9.2</td>
+      <td>2.3</td>
+    </tr>
+  </tbody>
+</table></div>
+<p>گمشدگی satisfaction در کسانی که لغو کرده‌اند حدود 2.6 برابر بقیه است و گمشدگی income در Online حدود 4 برابر بقیه کانال‌هاست.
+پس گمشدگی بین گروه‌ها فرق دارد و احتمالا کاملا تصادفی نیست. ولی فایل CSV به تنهایی نمی‌تواند سازوکار واقعی گمشدگی را مشخص کند.</p>
+
+<h2>سازگاری بین فیلدی</h2>
+<p>قاعده tenure_months >= 12 × (age_years − 17) روی 10 ردیف برقرار است، پس اطلاعات حساب این ردیف‌ها قطعا ناسازگار است.
+7 مورد از آن‌ها دقیقا سن 19 و عضویت 100 ماه دارند که احتمالا خطای سیستماتیک است.
+از 17 به جای 18 استفاده شده چون سن و عضویت گرد شده‌اند و این قاعده فقط موارد قطعی را پیدا می‌کند.
+ردیف‌هایی که سن عددی ندارند بررسی نشده‌اند و برای ناسازگاری‌های کوچکتر به تاریخ تولد دقیق نیاز است.</p>
+</body></html>
